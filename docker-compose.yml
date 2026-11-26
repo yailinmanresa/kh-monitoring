@@ -2,10 +2,16 @@ services:
   api:
     build: .
     image: kh-api:v1
+    working_dir: /data
+    command: ["gunicorn", "--bind", "0.0.0.0:8000", "--pythonpath", "/app", "app:app"]
     ports:
       - "8000:8000"
     env_file:
       - frontend/.env
+    volumes:
+      - api-data:/data
+    networks:
+      - kh-net
 
   frontend:
     build: ./frontend
@@ -18,3 +24,11 @@ services:
       - API_URL=http://api:8000
     depends_on:
       - api
+    networks:
+      - kh-net
+
+volumes:
+  api-data:
+
+networks:
+  kh-net:

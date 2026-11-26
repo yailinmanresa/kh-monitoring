@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 
 # Don't run as root (more secure), but let appuser write api.log and api.db
-RUN useradd -m appuser && chown -R appuser /app
+RUN useradd -m appuser && mkdir /data && chown -R appuser /app /data
 USER appuser
 
 # The API listens on port 8000
