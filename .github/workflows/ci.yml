@@ -18,12 +18,24 @@ jobs:
       - name: Run tests
         run: pytest
 
-  build:
+    build:
     needs: test
     runs-on: ubuntu-latest
+    env:
+      REGISTRY: acrkhmonitoringyailin.azurecr.io
     steps:
       - uses: actions/checkout@v4
-      - name: Build API image
-        run: docker build -t kh-api:${{ github.sha }} .
-      - name: Build frontend image
-        run: docker build -t kh-frontend:${{ github.sha }} ./frontend
+      - name: Log in to ACR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+      - name: Build and push API image
+        run: |
+          docker build -t $REGISTRY/kh-api:${{ github.sha }} -t $REGISTRY/kh-api:latest .
+          docker push --all-tags $REGISTRY/kh-api
+      - name: Build and push frontend image
+        run: |
+          docker build -t $REGISTRY/kh-frontend:${{ github.sha }} -t $REGISTRY/kh-frontend:latest ./frontend
+          docker push --all-tags $REGISTRY/kh-frontend
