@@ -7,6 +7,7 @@ import msal
 import requests
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 load_dotenv()
 
@@ -19,6 +20,7 @@ AUTHORITY = f"https://login.microsoftonline.com/{TENANT_ID}"
 SCOPES = ["User.Read"]
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # trust HTTPS from the Azure proxy
 app.secret_key = os.environ["FLASK_SECRET_KEY"]       # locks the session cookie
 app.config["SESSION_COOKIE_HTTPONLY"] = True          # JavaScript can't read the cookie
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
