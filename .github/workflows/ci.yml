@@ -31,6 +31,26 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
+      - name: Build images for scanning
+        run: |
+          docker build -t kh-api:scan .
+          docker build -t kh-frontend:scan ./frontend
+      - name: Scan API image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: kh-api:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
+      - name: Scan frontend image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: kh-frontend:scan
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
       - name: Build and push API image
         run: |
           docker build -t $REGISTRY/kh-api:${{ github.sha }} -t $REGISTRY/kh-api:latest .
